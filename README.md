@@ -5,6 +5,7 @@
 面向**中小企业老板 / 项目申报负责人**的 AI 申报材料助手 MVP。填写企业信息、行业、申报类型和核心优势，系统调用真实大模型，生成包含**项目背景、核心技术与优势、市场与商业化、团队情况、申报建议**五大模块的结构化申报提纲，并附上关键词和下一步行动清单。
 
 **在线体验：** [https://qishen-ai.onrender.com](https://qishen-ai.onrender.com)  
+**GitHub 仓库：** [chenzhiru123/ai-application-assistant](https://github.com/chenzhiru123/ai-application-assistant)  
 （Render 免费实例在长时间无访问后会休眠，首次打开可能需要等待约 30–60 秒唤醒。）
 
 ![企申 AI 工作台](docs/screenshot-home.png)
@@ -96,7 +97,7 @@ MVP 的目标不是替代最终申报书，而是把最容易卡住的第一步�
 
 - Node.js **20.19+**（开发时使用 Node 24）
 - npm 10+
-- 一个 DeepSeek API Key（推荐；不配置时可使用备用通道体验）
+- 一个 DeepSeek API Key（推荐；要稳定运行请务必配置）
 
 ### 本地运行
 
@@ -128,7 +129,7 @@ npm start
 # http://localhost:8787
 ```
 
-> 没有 DeepSeek Key 时，保持 `LLM_FALLBACK=on` 即可自动使用 Pollinations 的公共接口。该通道有免费频率限制，输出质量和可用性不如自有 Key，建议仅用于本地体验或演示。
+> 没有 DeepSeek Key 时，保持 `LLM_FALLBACK=on` 会尝试 Pollinations 的公共接口作为兜底。该接口有免费频率和容量限制，实测可能返回 `402 FREE_LIMIT` 或 `503 SERVICE_UNAVAILABLE`，因此只适合临时体验，不能替代自有 Key。若需要稳定运行，请配置 `DEEPSEEK_API_KEY`，或把 `server/llm.mjs` 中的提供方替换为其他 OpenAI 兼容服务。
 
 ### 环境变量
 
@@ -301,7 +302,7 @@ npm run build # TypeScript 类型检查 + Vite 生产构建
 - **不把模型输出直接当最终申报书**：结果定位为“提纲 + 论点 + 证据清单”，并显式标注 `【待补充】`；界面和 README 均提示需以真实材料和官方要求为准。
 - **不保存服务端日志中的表单内容**：服务端只记录提供方、耗时和错误码，不记录提示词、模型原文和用户输入。
 - **公共演示限流**：默认每 IP 每 10 分钟 10 次，使用内存计数；若对外大规模开放，建议接入 Redis 限流、登录与配额。
-- **Pollinations 备用通道**：无需密钥即可体验，但有免费频率限制且可用性不稳定；生产使用应配置自己的 DeepSeek Key，或替换为其他 OpenAI 兼容模型。
+- **Pollinations 备用通道**：无需密钥即可尝试，但有免费频率 / 容量限制，公共接口可能直接返回不可用；生产使用应配置自己的 DeepSeek Key，或替换为其他 OpenAI 兼容模型。
 - **未包含**：文件上传、DOCX/PDF 导出、多模板评分、团队协作、支付、登录。可作为后续迭代方向。
 
 ## 后续可以做什么
